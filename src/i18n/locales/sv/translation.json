@@ -348,6 +348,10 @@
           "transcribe_with_post_process": {
             "name": "Snabbkommando för efterbearbetning",
             "description": "Valfritt: En dedikerad snabbknapp som alltid tillämpar AI-efterbearbetning på din transkription."
+          },
+          "learn_correction": {
+            "name": "Kortkommando för att lära korrigering",
+            "description": "Markera korrigerad text och tryck för att lägga till de rättade orden i ordlistan."
           }
         },
         "errors": {
@@ -898,6 +902,35 @@
           "details": "Handy använder ggml för snabb, lokal tal-till-text-behandling. Tack till det fantastiska arbete som utförts av Georgi Gerganov med medarbetare."
         }
       }
+    },
+    "autoLearn": {
+      "title": "Inlärda ord",
+      "error": "Det gick inte att uppdatera inlärda ord",
+      "enabled": {
+        "title": "Lär av mina ändringar",
+        "description": "Efter inklistring bevakas textfältet en stund och orden du rättar lärs in. Endast macOS, kräver Hjälpmedel. Lösenordsfält läses aldrig."
+      },
+      "observeSecs": {
+        "title": "Bevakningstid",
+        "description": "Hur länge en inklistrad transkription bevakas för rättelser.",
+        "unit": "sekunder"
+      },
+      "pending": {
+        "title": "Förslag",
+        "description": "Rättelser som setts en gång. Ses samma rättelse en andra gång läggs den till automatiskt.",
+        "empty": "Inga förslag än",
+        "add": "Lägg till",
+        "ignore": "Ignorera",
+        "seen": "Sedd: {{count}}",
+        "pair": "{{from}} → {{to}}"
+      },
+      "learned": {
+        "title": "Inlärda",
+        "description": "Ord som lärts in från dina rättelser. De finns också under Egna ord.",
+        "empty": "Inget inlärt än",
+        "remove": "Ta bort {{word}}",
+        "from": "Var: {{from}}"
+      }
     }
   },
   "footer": {
@@ -982,7 +1015,15 @@
   "overlay": {
     "transcribing": "Transkriberar...",
     "processing": "Bearbetar...",
-    "loadingModel": "Laddar modell..."
+    "loadingModel": "Laddar modell...",
+    "learn": {
+      "learned": "Inlärt: {{words}}",
+      "alreadyKnown": "Redan känt: {{words}}",
+      "nothingFound": "Inga rättelser att lära",
+      "noSelection": "Markera den rättade texten först",
+      "noTranscript": "Ingen ny transkription",
+      "separator": ", "
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} kanske blockerar 1 kortkommando",

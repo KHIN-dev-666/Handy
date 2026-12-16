@@ -66,21 +66,10 @@ fn encode_wav(audio: &[f32]) -> Result<Vec<u8>> {
     Ok(buf.into_inner())
 }
 
+/// The custom words as a prompt, the most recently and often used first so
+/// the cap drops the stale ones.
 fn vocabulary_prompt(settings: &AppSettings) -> Option<String> {
-    let mut prompt = String::new();
-    for word in settings.custom_words.iter().map(|w| w.trim()) {
-        if word.is_empty() {
-            continue;
-        }
-        if prompt.chars().count() + word.chars().count() + 1 > MAX_PROMPT_CHARS {
-            break;
-        }
-        if !prompt.is_empty() {
-            prompt.push('、');
-        }
-        prompt.push_str(word);
-    }
-    (!prompt.is_empty()).then_some(prompt)
+    crate::auto_learn::vocabulary_list(settings, "、", MAX_PROMPT_CHARS)
 }
 
 /// Transcribes `audio` (16 kHz mono) in the cloud. `language` is a Whisper

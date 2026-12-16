@@ -348,6 +348,10 @@
           "transcribe_with_post_process": {
             "name": "後処理のショートカット",
             "description": "文字起こしに常に AI 後処理を適用するキーボードショートカット。 (任意)"
+          },
+          "learn_correction": {
+            "name": "修正学習ショートカット",
+            "description": "修正したテキストを選択して押すと、直した語句を辞書に追加します。"
           }
         },
         "errors": {
@@ -898,6 +902,35 @@
           "details": "Handy のローカルの音声からテキストへの文字起こしは transcribe.cpp と ggml を基盤としています。Georgi Gerganov 氏と貢献者の皆様の素晴らしい仕事に感謝します。"
         }
       }
+    },
+    "autoLearn": {
+      "title": "学習した語句",
+      "error": "学習した語句を更新できませんでした",
+      "enabled": {
+        "title": "編集から自動で学習",
+        "description": "貼り付け後しばらく入力欄を監視し、修正した語句を学習します。macOS のみ、アクセシビリティ権限が必要です。パスワード欄は読み取りません。"
+      },
+      "observeSecs": {
+        "title": "監視時間",
+        "description": "貼り付けた文字起こしの修正を監視する時間です。",
+        "unit": "秒"
+      },
+      "pending": {
+        "title": "候補",
+        "description": "一度だけ見つかった修正です。同じ修正が二度目に見つかると自動で追加されます。",
+        "empty": "候補はまだありません",
+        "add": "追加",
+        "ignore": "無視",
+        "seen": "検出回数：{{count}}",
+        "pair": "{{from}} → {{to}}"
+      },
+      "learned": {
+        "title": "学習済み",
+        "description": "修正から学習した語句です。カスタム単語にも追加されています。",
+        "empty": "まだ何も学習していません",
+        "remove": "{{word}} を削除",
+        "from": "元の表記：{{from}}"
+      }
     }
   },
   "footer": {
@@ -982,7 +1015,15 @@
   "overlay": {
     "transcribing": "文字起こし中…",
     "processing": "処理中…",
-    "loadingModel": "モデルを読み込み中…"
+    "loadingModel": "モデルを読み込み中…",
+    "learn": {
+      "learned": "学習しました：{{words}}",
+      "alreadyKnown": "登録済み：{{words}}",
+      "nothingFound": "学習できる修正はありません",
+      "noSelection": "先に修正したテキストを選択してください",
+      "noTranscript": "最近の文字起こしがありません",
+      "separator": "、"
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} が1個のショートカットをブロックしている可能性があります",

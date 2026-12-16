@@ -3,6 +3,7 @@
 Branch `cloud-stt` = upstream release tag + one patch: cloud speech-to-text.
 
 ## What the patch does
+
 - `src-tauri/src/cloud_stt.rs`: sends the finished recording (16 kHz WAV) to an
   OpenAI-compatible `/audio/transcriptions` endpoint (Groq `whisper-large-v3` by default).
 - `managers/transcription.rs`: `decode_batch` tries cloud first, falls back to the local
@@ -13,12 +14,15 @@ Branch `cloud-stt` = upstream release tag + one patch: cloud speech-to-text.
   while Handy is quit.
 
 ## Build
+
     source ~/.cargo/env && bun install
     bunx tauri build --bundles app --config '{"bundle":{"createUpdaterArtifacts":false}}'
     # output: src-tauri/target/release/bundle/macos/Handy.app
 
 ## Updating to a new upstream release
+
     git fetch upstream --tags
     git rebase --onto vX.Y.Z vOLD cloud-stt   # replay the patch on the new tag
     # rebuild, then test with a 30 s recording before replacing /Applications/Handy.app
+
 Keep `update_checks_enabled` false in settings, or the in-app updater installs stock Handy.

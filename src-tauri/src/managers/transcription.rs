@@ -1736,6 +1736,10 @@ fn post_process_transcription_text(
             None => raw,
         };
 
+        // Exact replacements learned from the user's own corrections come
+        // first; they're precise, the fuzzy pass below is not.
+        let raw = crate::auto_learn::apply_replacements(&raw, settings);
+
         let corrected = if !settings.custom_words.is_empty() && !custom_words_already_prompted {
             apply_custom_words(
                 &raw,

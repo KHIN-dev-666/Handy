@@ -348,6 +348,10 @@
           "transcribe_with_post_process": {
             "name": "Post-Processing Hotkey",
             "description": "Optional: A dedicated hotkey that always applies AI post-processing to your transcription."
+          },
+          "learn_correction": {
+            "name": "Learn Correction Shortcut",
+            "description": "Select text you corrected and press this to add the fixed words to your dictionary."
           }
         },
         "errors": {
@@ -898,6 +902,35 @@
           "details": "Handy's local speech-to-text is built on transcribe.cpp and ggml. Thanks to the amazing work by Georgi Gerganov and contributors."
         }
       }
+    },
+    "autoLearn": {
+      "title": "Learned Words",
+      "error": "Couldn't update the learned words",
+      "enabled": {
+        "title": "Learn From My Edits",
+        "description": "After pasting, watch the text field for a while and learn the words you correct. macOS only, needs Accessibility. Password fields are never read."
+      },
+      "observeSecs": {
+        "title": "Watch Time",
+        "description": "How long to watch a pasted transcript for corrections.",
+        "unit": "seconds"
+      },
+      "pending": {
+        "title": "Suggestions",
+        "description": "Corrections seen once. The same correction seen a second time is added automatically.",
+        "empty": "No suggestions yet",
+        "add": "Add",
+        "ignore": "Ignore",
+        "seen": "Seen: {{count}}",
+        "pair": "{{from}} → {{to}}"
+      },
+      "learned": {
+        "title": "Learned",
+        "description": "Words learned from your corrections. They're also in Custom Words.",
+        "empty": "Nothing learned yet",
+        "remove": "Remove {{word}}",
+        "from": "Was: {{from}}"
+      }
     }
   },
   "footer": {
@@ -982,7 +1015,15 @@
   "overlay": {
     "transcribing": "Transcribing...",
     "processing": "Processing...",
-    "loadingModel": "Loading model..."
+    "loadingModel": "Loading model...",
+    "learn": {
+      "learned": "Learned: {{words}}",
+      "alreadyKnown": "Already known: {{words}}",
+      "nothingFound": "No corrections to learn",
+      "noSelection": "Select the corrected text first",
+      "noTranscript": "No recent transcript",
+      "separator": ", "
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} may be blocking 1 shortcut",

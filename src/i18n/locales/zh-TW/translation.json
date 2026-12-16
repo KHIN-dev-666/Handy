@@ -348,6 +348,10 @@
           "transcribe_with_post_process": {
             "name": "後處理快捷鍵",
             "description": "可選：專用快捷鍵，使用時一律對轉錄結果套用 AI 後處理"
+          },
+          "learn_correction": {
+            "name": "學習修正快捷鍵",
+            "description": "選取改好的文字後按下，把修正過的字加入字典。"
           }
         },
         "errors": {
@@ -898,6 +902,35 @@
           "details": "Handy 使用 ggml 進行快速的本機語音轉文字處理。感謝 Georgi Gerganov 和貢獻者們的傑出工作"
         }
       }
+    },
+    "autoLearn": {
+      "title": "自動學到的字",
+      "error": "無法更新學到的字",
+      "enabled": {
+        "title": "從我的修改自動學字",
+        "description": "貼上後觀察輸入框一段時間，把你修正的字記下來。僅限 macOS，需要輔助使用權限；密碼欄位一律不讀取。"
+      },
+      "observeSecs": {
+        "title": "觀察秒數",
+        "description": "貼上轉錄文字後，觀察修改的時間長度。",
+        "unit": "秒"
+      },
+      "pending": {
+        "title": "待確認",
+        "description": "只出現過一次的修正。同一個修正出現第二次就會自動加入。",
+        "empty": "目前沒有待確認的字",
+        "add": "加入",
+        "ignore": "忽略",
+        "seen": "出現次數：{{count}}",
+        "pair": "{{from}} → {{to}}"
+      },
+      "learned": {
+        "title": "已學會",
+        "description": "從你的修正學到的字，也會出現在自訂字詞。",
+        "empty": "還沒有學到任何字",
+        "remove": "刪除 {{word}}",
+        "from": "原本是：{{from}}"
+      }
     }
   },
   "footer": {
@@ -982,7 +1015,15 @@
   "overlay": {
     "transcribing": "正在轉錄...",
     "processing": "處理中...",
-    "loadingModel": "正在載入模型..."
+    "loadingModel": "正在載入模型...",
+    "learn": {
+      "learned": "已學會：{{words}}",
+      "alreadyKnown": "字典裡已經有：{{words}}",
+      "nothingFound": "沒有找到可學的修正",
+      "noSelection": "請先選取改好的文字",
+      "noTranscript": "找不到最近的轉錄",
+      "separator": "、"
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} 可能正在阻擋 1 個快捷鍵",

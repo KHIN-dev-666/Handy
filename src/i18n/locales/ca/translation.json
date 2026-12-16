@@ -348,6 +348,10 @@
           "transcribe_with_post_process": {
             "name": "Drecera de postprocessament",
             "description": "Opcional: una drecera específica que sempre aplica postprocessament amb IA a la transcripció."
+          },
+          "learn_correction": {
+            "name": "Drecera per aprendre correccions",
+            "description": "Seleccioneu el text corregit i premeu per afegir les paraules corregides al diccionari."
           }
         },
         "errors": {
@@ -898,6 +902,35 @@
           "details": "La transcripció local de veu a text del Handy es basa en el transcribe.cpp i el ggml. Gràcies a la gran feina de Georgi Gerganov i dels col·laboradors."
         }
       }
+    },
+    "autoLearn": {
+      "title": "Paraules apreses",
+      "error": "No s'han pogut actualitzar les paraules apreses",
+      "enabled": {
+        "title": "Aprendre de les meves edicions",
+        "description": "Després d'enganxar, s'observa el camp de text una estona i s'aprenen les paraules que corregiu. Només macOS, cal Accessibilitat. Els camps de contrasenya no es llegeixen mai."
+      },
+      "observeSecs": {
+        "title": "Temps d'observació",
+        "description": "Quanta estona s'observa una transcripció enganxada per trobar correccions.",
+        "unit": "segons"
+      },
+      "pending": {
+        "title": "Suggeriments",
+        "description": "Correccions vistes una vegada. Si la mateixa correcció es veu una segona vegada, s'afegeix automàticament.",
+        "empty": "Encara no hi ha suggeriments",
+        "add": "Afegeix",
+        "ignore": "Ignora",
+        "seen": "Vista: {{count}}",
+        "pair": "{{from}} → {{to}}"
+      },
+      "learned": {
+        "title": "Apreses",
+        "description": "Paraules apreses de les vostres correccions. També són a Paraules personalitzades.",
+        "empty": "Encara no s'ha après res",
+        "remove": "Treu {{word}}",
+        "from": "Abans: {{from}}"
+      }
     }
   },
   "footer": {
@@ -982,7 +1015,15 @@
   "overlay": {
     "transcribing": "S'està transcrivint...",
     "processing": "S'està processant...",
-    "loadingModel": "S'està carregant el model..."
+    "loadingModel": "S'està carregant el model...",
+    "learn": {
+      "learned": "Après: {{words}}",
+      "alreadyKnown": "Ja conegut: {{words}}",
+      "nothingFound": "No hi ha correccions per aprendre",
+      "noSelection": "Primer seleccioneu el text corregit",
+      "noTranscript": "No hi ha cap transcripció recent",
+      "separator": ", "
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} pot estar blocant 1 drecera",
