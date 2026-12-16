@@ -157,6 +157,20 @@ fn strip_think_block(s: &str) -> &str {
     s
 }
 
+/// Longest dictionary appended to a post-processing prompt.
+const MAX_PROMPT_VOCABULARY_CHARS: usize = 1500;
+
+/// Appends the user's dictionary (custom and learned words) to the
+/// post-processing prompt, so the model keeps their spelling.
+fn with_vocabulary(prompt: String, settings: &AppSettings) -> String {
+    match crate::auto_learn::vocabulary_list(settings, ", ", MAX_PROMPT_VOCABULARY_CHARS) {
+        Some(words) => format!(
+            "{prompt}\n\nVocabulary: when any of these names or terms occur, spell them exactly as written here: {words}"
+        ),
+        None => prompt,
+    }
+}
+
 /// Build a system prompt from the user's prompt template.
 /// Removes `${output}` placeholder since the transcription is sent as the user message.
 fn build_system_prompt(prompt_template: &str) -> String {
@@ -276,6 +290,7 @@ async fn post_process_transcription(
         debug!("Post-processing skipped because the selected prompt is empty");
         return PostProcessOutcome::Failed;
     }
+    let prompt = with_vocabulary(prompt, settings);
 
     debug!(
         "Starting LLM post-processing with provider '{}' (model: {})",
@@ -1063,6 +1078,18 @@ impl ShortcutAction for CancelAction {
     }
 }
 
+// Learn Correction Action (fork): learn from the selected, corrected text.
+struct LearnCorrectionAction;
+
+impl ShortcutAction for LearnCorrectionAction {
+    fn start(&self, _app: &AppHandle, _binding_id: &str, _shortcut_str: &str) {}
+
+    /// On release, so a fallback Cmd+C isn't mixed with the shortcut's keys.
+    fn stop(&self, app: &AppHandle, _binding_id: &str, _shortcut_str: &str) {
+        crate::auto_learn::learn_from_selection(app);
+    }
+}
+
 // Test Action
 struct TestAction;
 
@@ -1102,6 +1129,10 @@ pub static ACTION_MAP: Lazy<HashMap<String, Arc<dyn ShortcutAction>>> = Lazy::ne
     map.insert(
         "cancel".to_string(),
         Arc::new(CancelAction) as Arc<dyn ShortcutAction>,
+    );
+    map.insert(
+        "learn_correction".to_string(),
+        Arc::new(LearnCorrectionAction) as Arc<dyn ShortcutAction>,
     );
     map.insert(
         "test".to_string(),

@@ -348,6 +348,10 @@
           "transcribe_with_post_process": {
             "name": "Klávesa pro následné zpracování",
             "description": "Volitelné: Vyhrazená klávesová zkratka, která vždy použije AI následné zpracování na váš přepis."
+          },
+          "learn_correction": {
+            "name": "Zkratka pro učení oprav",
+            "description": "Vyberte opravený text a stiskněte, aby se opravená slova přidala do slovníku."
           }
         },
         "errors": {
@@ -898,6 +902,35 @@
           "details": "Handy používá ggml pro rychlé lokální zpracování řeči na text. Díky skvělé práci Georgiho Gerganova a přispěvatelů."
         }
       }
+    },
+    "autoLearn": {
+      "title": "Naučená slova",
+      "error": "Naučená slova se nepodařilo aktualizovat",
+      "enabled": {
+        "title": "Učit se z mých úprav",
+        "description": "Po vložení se textové pole chvíli sleduje a opravená slova se naučí. Pouze macOS, vyžaduje Zpřístupnění. Pole s hesly se nikdy nečtou."
+      },
+      "observeSecs": {
+        "title": "Doba sledování",
+        "description": "Jak dlouho sledovat vložený přepis kvůli opravám.",
+        "unit": "s"
+      },
+      "pending": {
+        "title": "Návrhy",
+        "description": "Opravy viděné jednou. Pokud se stejná oprava objeví podruhé, přidá se automaticky.",
+        "empty": "Zatím žádné návrhy",
+        "add": "Přidat",
+        "ignore": "Ignorovat",
+        "seen": "Viděno: {{count}}",
+        "pair": "{{from}} → {{to}}"
+      },
+      "learned": {
+        "title": "Naučeno",
+        "description": "Slova naučená z vašich oprav. Jsou také ve Vlastních slovech.",
+        "empty": "Zatím nic naučeno",
+        "remove": "Odebrat {{word}}",
+        "from": "Původně: {{from}}"
+      }
     }
   },
   "footer": {
@@ -982,7 +1015,15 @@
   "overlay": {
     "transcribing": "Přepisuji...",
     "processing": "Zpracovávám...",
-    "loadingModel": "Načítání modelu..."
+    "loadingModel": "Načítání modelu...",
+    "learn": {
+      "learned": "Naučeno: {{words}}",
+      "alreadyKnown": "Už známé: {{words}}",
+      "nothingFound": "Žádné opravy k naučení",
+      "noSelection": "Nejprve vyberte opravený text",
+      "noTranscript": "Žádný nedávný přepis",
+      "separator": ", "
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} může blokovat 1 zkratku",

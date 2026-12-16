@@ -87,6 +87,60 @@ pub struct ShortcutBinding {
     pub current_binding: String,
 }
 
+/// Fork: an exact "misheard → correct" replacement learned from the user's
+/// own edits. Applied before fuzzy custom-word correction.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq, Type)]
+pub struct WordReplacement {
+    pub from: String,
+    pub to: String,
+}
+
+/// How a word got into the learned dictionary.
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum LearnSource {
+    /// The "learn correction" shortcut on selected text.
+    Shortcut,
+    /// Seen often enough while watching a pasted transcript get edited.
+    Auto,
+    /// The user accepted a pending suggestion in Settings.
+    Manual,
+}
+
+/// A word Handy added to `custom_words` from the user's corrections.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq, Type)]
+pub struct LearnedWord {
+    pub word: String,
+    /// What the transcript said instead, newest last.
+    #[serde(default)]
+    pub from: Vec<String>,
+    pub source: LearnSource,
+    /// Seconds since the Unix epoch.
+    #[serde(default)]
+    pub added_at: u32,
+}
+
+/// A correction seen once in auto mode, waiting for a second sighting or the
+/// user's decision.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq, Type)]
+pub struct PendingCorrection {
+    pub from: String,
+    pub to: String,
+    pub count: u32,
+    /// Seconds since the Unix epoch.
+    #[serde(default)]
+    pub last_seen_at: u32,
+}
+
+/// How often and how recently a custom word came up in a transcript, so the
+/// size-capped vocabulary prompts keep the words that matter now.
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, Default, PartialEq, Eq, Type)]
+pub struct WordUsage {
+    pub uses: u32,
+    /// Seconds since the Unix epoch.
+    pub last_used_at: u32,
+}
+
 #[derive(Serialize, Deserialize, Debug, Clone, Type)]
 pub struct LLMPrompt {
     pub id: String,
@@ -467,10 +521,42 @@ pub struct AppSettings {
     pub log_level: LogLevel,
     #[serde(default)]
     pub custom_words: Vec<String>,
+    /// Fork: watch a pasted transcript for edits (macOS accessibility) and
+    /// learn the corrected words.
+    #[serde(default)]
+    pub auto_learn_enabled: bool,
+    /// How long to watch a pasted transcript for edits.
+    #[serde(default = "default_auto_learn_observe_secs")]
+    pub auto_learn_observe_secs: u32,
+    /// Exact replacements learned from corrections, applied before
+    /// `apply_custom_words`.
+    #[serde(default)]
+    pub word_replacements: Vec<WordReplacement>,
+    #[serde(default)]
+    pub learned_words: Vec<LearnedWord>,
+    #[serde(default)]
+    pub pending_corrections: Vec<PendingCorrection>,
+    /// "from→to" pairs the user dismissed; never suggested again.
+    #[serde(default)]
+    pub ignored_corrections: Vec<WordReplacement>,
+    #[serde(default)]
+    pub custom_word_usage: HashMap<String, WordUsage>,
     #[serde(default)]
     pub model_unload_timeout: ModelUnloadTimeout,
     #[serde(default = "default_word_correction_threshold")]
     pub word_correction_threshold: f64,
+    /// Fork: send finished recordings to an OpenAI-compatible cloud
+    /// transcription endpoint (Groq by default), falling back to the local
+    /// model on any error.
+    #[serde(default)]
+    pub cloud_stt_enabled: bool,
+    #[serde(default = "default_cloud_stt_model")]
+    pub cloud_stt_model: String,
+    #[serde(default = "default_cloud_stt_base_url")]
+    pub cloud_stt_base_url: String,
+    /// Which `post_process_api_keys` entry holds the cloud API key.
+    #[serde(default = "default_cloud_stt_key_provider")]
+    pub cloud_stt_key_provider: String,
     #[serde(default = "default_history_limit")]
     pub history_limit: usize,
     #[serde(default = "default_recording_retention_period")]
@@ -670,6 +756,22 @@ fn default_log_level() -> LogLevel {
 
 fn default_word_correction_threshold() -> f64 {
     0.18
+}
+
+fn default_auto_learn_observe_secs() -> u32 {
+    45
+}
+
+fn default_cloud_stt_model() -> String {
+    "whisper-large-v3".to_string()
+}
+
+fn default_cloud_stt_base_url() -> String {
+    "https://api.groq.com/openai/v1".to_string()
+}
+
+fn default_cloud_stt_key_provider() -> String {
+    "groq".to_string()
 }
 
 fn default_paste_delay_ms() -> u64 {
@@ -1008,6 +1110,22 @@ pub fn get_default_settings() -> AppSettings {
         },
     );
 
+    #[cfg(target_os = "macos")]
+    let default_learn_shortcut = "option+shift+l";
+    #[cfg(not(target_os = "macos"))]
+    let default_learn_shortcut = "ctrl+alt+shift+l";
+    bindings.insert(
+        "learn_correction".to_string(),
+        ShortcutBinding {
+            id: "learn_correction".to_string(),
+            name: "Learn Correction".to_string(),
+            description: "Adds the words you corrected in the selected text to your dictionary."
+                .to_string(),
+            default_binding: default_learn_shortcut.to_string(),
+            current_binding: default_learn_shortcut.to_string(),
+        },
+    );
+
     AppSettings {
         settings_schema_version: default_settings_schema_version(),
         bindings,
@@ -1035,8 +1153,19 @@ pub fn get_default_settings() -> AppSettings {
         debug_mode: false,
         log_level: default_log_level(),
         custom_words: Vec::new(),
+        auto_learn_enabled: false,
+        auto_learn_observe_secs: default_auto_learn_observe_secs(),
+        word_replacements: Vec::new(),
+        learned_words: Vec::new(),
+        pending_corrections: Vec::new(),
+        ignored_corrections: Vec::new(),
+        custom_word_usage: HashMap::new(),
         model_unload_timeout: ModelUnloadTimeout::default(),
         word_correction_threshold: default_word_correction_threshold(),
+        cloud_stt_enabled: false,
+        cloud_stt_model: default_cloud_stt_model(),
+        cloud_stt_base_url: default_cloud_stt_base_url(),
+        cloud_stt_key_provider: default_cloud_stt_key_provider(),
         history_limit: default_history_limit(),
         recording_retention_period: default_recording_retention_period(),
         paste_method: PasteMethod::default(),

@@ -699,6 +699,54 @@ pub fn show_overlay_notice(app_handle: &AppHandle, notice: &Notice) {
     });
 }
 
+/// What a brief overlay message (not a notice) reports.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum OverlayMessageKind {
+    /// Words were added to the dictionary.
+    Learned,
+    /// Every corrected word was already in the dictionary.
+    AlreadyKnown,
+    /// The selection had no correction worth learning.
+    NothingFound,
+    NoSelection,
+    NoTranscript,
+}
+
+/// A short, informational overlay message. Rust sends the kind and data; the
+/// overlay picks the text.
+#[derive(Clone, Debug, serde::Serialize)]
+pub struct OverlayMessage {
+    pub kind: OverlayMessageKind,
+    pub words: Vec<String>,
+}
+
+const MESSAGE_STATE: &str = "message";
+
+/// Shows `message` in the compact pill for a few seconds. Skipped while a
+/// recording session owns the overlay, so it never covers one.
+pub fn show_overlay_message(app_handle: &AppHandle, message: OverlayMessage) {
+    if !OVERLAY_ENABLED.load(Ordering::Relaxed) || is_session_showing() {
+        return;
+    }
+    if settings::get_settings(app_handle).overlay_style == OverlayStyle::None {
+        return;
+    }
+    let handle = app_handle.clone();
+    let _ = app_handle.run_on_main_thread(move || {
+        let _ = handle.emit_to("recording_overlay", "overlay-message", message);
+        show_overlay_state_on_main(&handle, MESSAGE_STATE);
+
+        let generation = OVERLAY_SHOW_GENERATION.load(Ordering::SeqCst);
+        std::thread::spawn(move || {
+            std::thread::sleep(NOTICE_HOLD);
+            if OVERLAY_SHOW_GENERATION.load(Ordering::SeqCst) == generation {
+                hide_recording_overlay(&handle);
+            }
+        });
+    });
+}
+
 /// Hides the notice early, unless a new session has replaced it.
 pub fn dismiss_overlay_notice(app_handle: &AppHandle) {
     let shown = OVERLAY_SHOW_GENERATION.load(Ordering::SeqCst);

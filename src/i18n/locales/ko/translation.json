@@ -348,6 +348,10 @@
           "transcribe_with_post_process": {
             "name": "후처리 단축키",
             "description": "선택 사항: 항상 AI 후처리를 적용하는 전용 단축키입니다."
+          },
+          "learn_correction": {
+            "name": "수정 학습 단축키",
+            "description": "수정한 텍스트를 선택하고 누르면 고친 단어를 사전에 추가합니다."
           }
         },
         "errors": {
@@ -898,6 +902,35 @@
           "details": "Handy는 빠르고 로컬 음성-텍스트 처리를 위해 ggml를 사용합니다. Georgi Gerganov와 기여자들의 놀라운 작업에 감사드립니다."
         }
       }
+    },
+    "autoLearn": {
+      "title": "학습한 단어",
+      "error": "학습한 단어를 업데이트할 수 없습니다",
+      "enabled": {
+        "title": "내 수정에서 자동 학습",
+        "description": "붙여넣은 후 잠시 입력란을 지켜보고 수정한 단어를 학습합니다. macOS 전용이며 손쉬운 사용 권한이 필요합니다. 암호 입력란은 읽지 않습니다."
+      },
+      "observeSecs": {
+        "title": "관찰 시간",
+        "description": "붙여넣은 받아쓰기의 수정을 지켜보는 시간입니다.",
+        "unit": "초"
+      },
+      "pending": {
+        "title": "제안",
+        "description": "한 번 발견된 수정입니다. 같은 수정이 두 번째로 발견되면 자동으로 추가됩니다.",
+        "empty": "아직 제안이 없습니다",
+        "add": "추가",
+        "ignore": "무시",
+        "seen": "발견 횟수: {{count}}",
+        "pair": "{{from}} → {{to}}"
+      },
+      "learned": {
+        "title": "학습됨",
+        "description": "수정에서 학습한 단어입니다. 사용자 단어에도 추가됩니다.",
+        "empty": "아직 학습한 단어가 없습니다",
+        "remove": "{{word}} 삭제",
+        "from": "원래: {{from}}"
+      }
     }
   },
   "footer": {
@@ -982,7 +1015,15 @@
   "overlay": {
     "transcribing": "텍스트로 변환 중...",
     "processing": "처리 중...",
-    "loadingModel": "모델 로딩 중..."
+    "loadingModel": "모델 로딩 중...",
+    "learn": {
+      "learned": "학습함: {{words}}",
+      "alreadyKnown": "이미 있음: {{words}}",
+      "nothingFound": "학습할 수정이 없습니다",
+      "noSelection": "먼저 수정한 텍스트를 선택하세요",
+      "noTranscript": "최근 받아쓰기가 없습니다",
+      "separator": ", "
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}}이(가) 단축키 1개를 차단하고 있을 수 있습니다",

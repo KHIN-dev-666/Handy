@@ -348,6 +348,10 @@
           "transcribe_with_post_process": {
             "name": "Genvej til efterbehandling",
             "description": "Valgfrit: En dedikeret genvej, der altid anvender AI-efterbehandling på din transskription."
+          },
+          "learn_correction": {
+            "name": "Genvej til at lære rettelse",
+            "description": "Markér rettet tekst og tryk for at tilføje de rettede ord til ordbogen."
           }
         },
         "errors": {
@@ -898,6 +902,35 @@
           "details": "Handys lokale tale-til-tekst funktionalitet er bygget på transcribe.cpp og ggml. Tak for det fantastiske arbejde af Georgi Gerganov og bidragyderne."
         }
       }
+    },
+    "autoLearn": {
+      "title": "Lærte ord",
+      "error": "De lærte ord kunne ikke opdateres",
+      "enabled": {
+        "title": "Lær af mine ændringer",
+        "description": "Efter indsættelse holdes øje med tekstfeltet et stykke tid, og ordene du retter læres. Kun macOS, kræver Tilgængelighed. Adgangskodefelter læses aldrig."
+      },
+      "observeSecs": {
+        "title": "Observationstid",
+        "description": "Hvor længe en indsat transskription holdes øje med for rettelser.",
+        "unit": "sekunder"
+      },
+      "pending": {
+        "title": "Forslag",
+        "description": "Rettelser set én gang. Ses samme rettelse en anden gang, tilføjes den automatisk.",
+        "empty": "Ingen forslag endnu",
+        "add": "Tilføj",
+        "ignore": "Ignorer",
+        "seen": "Set: {{count}}",
+        "pair": "{{from}} → {{to}}"
+      },
+      "learned": {
+        "title": "Lærte",
+        "description": "Ord lært fra dine rettelser. De findes også under Egne ord.",
+        "empty": "Intet lært endnu",
+        "remove": "Fjern {{word}}",
+        "from": "Var: {{from}}"
+      }
     }
   },
   "footer": {
@@ -982,7 +1015,15 @@
   "overlay": {
     "transcribing": "Transskriberer...",
     "processing": "Behandler...",
-    "loadingModel": "Indlæser model..."
+    "loadingModel": "Indlæser model...",
+    "learn": {
+      "learned": "Lært: {{words}}",
+      "alreadyKnown": "Allerede kendt: {{words}}",
+      "nothingFound": "Ingen rettelser at lære",
+      "noSelection": "Markér den rettede tekst først",
+      "noTranscript": "Ingen nylig transskription",
+      "separator": ", "
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} blokerer muligvis 1 genvej",

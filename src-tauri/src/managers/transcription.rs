@@ -819,6 +819,10 @@ impl TranscriptionManager {
     /// falls back to batch transcription. Frames sent before the decode begins
     /// queue on the channel and are not lost.
     pub fn start_stream(&self) {
+        // The recorder still retains the full clip for cloud or local batch decoding.
+        if crate::cloud_stt::is_active(&get_settings(&self.app_handle)) {
+            return;
+        }
         if self.router.is_open() || self.active_stream_worker.load(Ordering::Acquire) != 0 {
             warn!("start_stream called while a stream worker is already active");
             return;
@@ -1066,6 +1070,18 @@ impl TranscriptionManager {
         let mark = self.engine.cancel_mark();
         self.touch_activity();
         let batch = self.batch_context(&audio)?;
+        if crate::cloud_stt::is_active(&batch.settings) {
+            let language = batch.setup.language.language.clone();
+            if let Ok(text) =
+                crate::cloud_stt::transcribe(&batch.settings, &audio, language.as_deref())
+            {
+                return Ok(RunOutcome {
+                    setup: batch.setup,
+                    text,
+                    model_detected_language: None,
+                });
+            }
+        }
         self.transcribe_cpp(mark, batch, audio)
     }
 
@@ -1719,6 +1735,10 @@ fn post_process_transcription_text(
             Some(variety) => convert_chinese_script(&raw, variety, settings.chinese_script),
             None => raw,
         };
+
+        // Exact replacements learned from the user's own corrections come
+        // first; they're precise, the fuzzy pass below is not.
+        let raw = crate::auto_learn::apply_replacements(&raw, settings);
 
         let corrected = if !settings.custom_words.is_empty() && !custom_words_already_prompted {
             apply_custom_words(

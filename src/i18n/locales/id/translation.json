@@ -348,6 +348,10 @@
           "transcribe_with_post_process": {
             "name": "Pintasan Pascaproses",
             "description": "Opsional: pintasan khusus yang selalu menerapkan pascaproses AI pada transkripsi Anda."
+          },
+          "learn_correction": {
+            "name": "Pintasan belajar koreksi",
+            "description": "Pilih teks yang sudah Anda koreksi lalu tekan untuk menambahkan kata yang diperbaiki ke kamus."
           }
         },
         "errors": {
@@ -898,6 +902,35 @@
           "details": "Fitur ucapan-ke-teks lokal Handy dibangun menggunakan transcribe.cpp dan ggml. Terima kasih kepada Georgi Gerganov dan para kontributor atas karya luar biasa mereka."
         }
       }
+    },
+    "autoLearn": {
+      "title": "Kata yang dipelajari",
+      "error": "Tidak dapat memperbarui kata yang dipelajari",
+      "enabled": {
+        "title": "Belajar dari suntingan saya",
+        "description": "Setelah menempel, kolom teks diamati sebentar dan kata yang Anda koreksi dipelajari. Hanya macOS, perlu izin Aksesibilitas. Kolom kata sandi tidak pernah dibaca."
+      },
+      "observeSecs": {
+        "title": "Waktu pengamatan",
+        "description": "Berapa lama transkrip yang ditempel diamati untuk koreksi.",
+        "unit": "detik"
+      },
+      "pending": {
+        "title": "Saran",
+        "description": "Koreksi yang terlihat sekali. Jika koreksi yang sama terlihat kedua kalinya, otomatis ditambahkan.",
+        "empty": "Belum ada saran",
+        "add": "Tambah",
+        "ignore": "Abaikan",
+        "seen": "Terlihat: {{count}}",
+        "pair": "{{from}} → {{to}}"
+      },
+      "learned": {
+        "title": "Dipelajari",
+        "description": "Kata yang dipelajari dari koreksi Anda. Juga ada di Kata Kustom.",
+        "empty": "Belum ada yang dipelajari",
+        "remove": "Hapus {{word}}",
+        "from": "Sebelumnya: {{from}}"
+      }
     }
   },
   "footer": {
@@ -982,7 +1015,15 @@
   "overlay": {
     "transcribing": "Mentranskripsikan...",
     "processing": "Memproses...",
-    "loadingModel": "Memuat model..."
+    "loadingModel": "Memuat model...",
+    "learn": {
+      "learned": "Dipelajari: {{words}}",
+      "alreadyKnown": "Sudah dikenal: {{words}}",
+      "nothingFound": "Tidak ada koreksi untuk dipelajari",
+      "noSelection": "Pilih dulu teks yang sudah dikoreksi",
+      "noTranscript": "Tidak ada transkrip terbaru",
+      "separator": ", "
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} mungkin memblokir 1 pintasan",
