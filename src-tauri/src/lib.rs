@@ -3,6 +3,7 @@ mod actions;
 mod apple_intelligence;
 mod audio_feedback;
 pub mod audio_toolkit;
+mod auto_learn;
 mod autostart;
 mod catalog;
 mod chinese_script;
@@ -744,6 +745,11 @@ pub fn run(cli_args: CliArgs) {
             shortcut::delete_post_process_prompt,
             shortcut::set_post_process_selected_prompt,
             shortcut::update_custom_words,
+            auto_learn::change_auto_learn_enabled_setting,
+            auto_learn::change_auto_learn_observe_secs_setting,
+            auto_learn::accept_pending_correction,
+            auto_learn::ignore_pending_correction,
+            auto_learn::forget_learned_word,
             shortcut::suspend_all_bindings,
             shortcut::resume_all_bindings,
             shortcut::change_mute_while_recording_setting,

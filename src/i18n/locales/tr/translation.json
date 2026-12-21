@@ -349,6 +349,10 @@
           "transcribe_with_post_process": {
             "name": "Son İşlem Kısayolu",
             "description": "İsteğe bağlı: Transkripsiyonunuza her zaman yapay zekâ ile son işlem uygulayan özel bir kısayol tuşu."
+          },
+          "learn_correction": {
+            "name": "Düzeltme öğrenme kısayolu",
+            "description": "Düzelttiğiniz metni seçip basın; düzeltilen sözcükler sözlüğe eklenir."
           }
         },
         "errors": {
@@ -901,6 +905,35 @@
           "details": "Handy'nin yerel konuşmadan metne dönüştürme özelliği transcribe.cpp ve ggml üzerine kuruludur. Georgi Gerganov'a ve katkıda bulunanlara harika çalışmaları için teşekkür ederiz."
         }
       }
+    },
+    "autoLearn": {
+      "title": "Öğrenilen sözcükler",
+      "error": "Öğrenilen sözcükler güncellenemedi",
+      "enabled": {
+        "title": "Düzenlemelerimden öğren",
+        "description": "Yapıştırdıktan sonra metin alanı bir süre izlenir ve düzelttiğiniz sözcükler öğrenilir. Yalnızca macOS, Erişilebilirlik izni gerekir. Parola alanları asla okunmaz."
+      },
+      "observeSecs": {
+        "title": "İzleme süresi",
+        "description": "Yapıştırılan dökümün düzeltmeler için ne kadar izleneceği.",
+        "unit": "saniye"
+      },
+      "pending": {
+        "title": "Öneriler",
+        "description": "Bir kez görülen düzeltmeler. Aynı düzeltme ikinci kez görülürse otomatik eklenir.",
+        "empty": "Henüz öneri yok",
+        "add": "Ekle",
+        "ignore": "Yoksay",
+        "seen": "Görülme: {{count}}",
+        "pair": "{{from}} → {{to}}"
+      },
+      "learned": {
+        "title": "Öğrenilenler",
+        "description": "Düzeltmelerinizden öğrenilen sözcükler. Özel Sözcükler'de de bulunur.",
+        "empty": "Henüz bir şey öğrenilmedi",
+        "remove": "{{word}} kaldır",
+        "from": "Önceki: {{from}}"
+      }
     }
   },
   "footer": {
@@ -985,7 +1018,15 @@
   "overlay": {
     "transcribing": "Transkribe ediliyor...",
     "processing": "İşleniyor...",
-    "loadingModel": "Model yükleniyor..."
+    "loadingModel": "Model yükleniyor...",
+    "learn": {
+      "learned": "Öğrenildi: {{words}}",
+      "alreadyKnown": "Zaten biliniyor: {{words}}",
+      "nothingFound": "Öğrenilecek düzeltme yok",
+      "noSelection": "Önce düzeltilmiş metni seçin",
+      "noTranscript": "Yakın tarihli döküm yok",
+      "separator": ", "
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} 1 kısayolu engelliyor olabilir",

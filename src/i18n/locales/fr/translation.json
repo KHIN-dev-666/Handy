@@ -349,6 +349,10 @@
           "transcribe_with_post_process": {
             "name": "Raccourci de post-traitement",
             "description": "Facultatif : Un raccourci dédié qui applique toujours le post-traitement IA à votre transcription."
+          },
+          "learn_correction": {
+            "name": "Raccourci d'apprentissage des corrections",
+            "description": "Sélectionnez le texte corrigé et appuyez pour ajouter les mots corrigés au dictionnaire."
           }
         },
         "errors": {
@@ -901,6 +905,35 @@
           "details": "Handy utilise ggml pour un traitement rapide et local de la parole en texte. Merci au travail incroyable de Georgi Gerganov et des contributeurs."
         }
       }
+    },
+    "autoLearn": {
+      "title": "Mots appris",
+      "error": "Impossible de mettre à jour les mots appris",
+      "enabled": {
+        "title": "Apprendre de mes modifications",
+        "description": "Après le collage, surveille le champ de texte un moment et apprend les mots que vous corrigez. macOS uniquement, nécessite l'Accessibilité. Les champs de mot de passe ne sont jamais lus."
+      },
+      "observeSecs": {
+        "title": "Durée d'observation",
+        "description": "Durée pendant laquelle une transcription collée est surveillée pour détecter des corrections.",
+        "unit": "secondes"
+      },
+      "pending": {
+        "title": "Suggestions",
+        "description": "Corrections vues une fois. Si la même correction est vue une deuxième fois, elle est ajoutée automatiquement.",
+        "empty": "Aucune suggestion pour l'instant",
+        "add": "Ajouter",
+        "ignore": "Ignorer",
+        "seen": "Vue : {{count}}",
+        "pair": "{{from}} → {{to}}"
+      },
+      "learned": {
+        "title": "Appris",
+        "description": "Mots appris de vos corrections. Ils figurent aussi dans Mots personnalisés.",
+        "empty": "Rien d'appris pour l'instant",
+        "remove": "Retirer {{word}}",
+        "from": "Avant : {{from}}"
+      }
     }
   },
   "footer": {
@@ -985,7 +1018,15 @@
   "overlay": {
     "transcribing": "Transcription...",
     "processing": "Traitement...",
-    "loadingModel": "Chargement du modèle..."
+    "loadingModel": "Chargement du modèle...",
+    "learn": {
+      "learned": "Appris : {{words}}",
+      "alreadyKnown": "Déjà connu : {{words}}",
+      "nothingFound": "Aucune correction à apprendre",
+      "noSelection": "Sélectionnez d'abord le texte corrigé",
+      "noTranscript": "Aucune transcription récente",
+      "separator": ", "
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} bloque peut-être 1 raccourci",

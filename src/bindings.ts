@@ -344,6 +344,55 @@ async updateCustomWords(words: string[]) : Promise<Result<null, string>> {
     else return { status: "error", error: e  as any };
 }
 },
+async changeAutoLearnEnabledSetting(enabled: boolean) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_auto_learn_enabled_setting", { enabled }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async changeAutoLearnObserveSecsSetting(secs: number) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_auto_learn_observe_secs_setting", { secs }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Adds a pending suggestion to the dictionary.
+ */
+async acceptPendingCorrection(from: string, to: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("accept_pending_correction", { from, to }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Dismisses a pending suggestion; it won't be suggested again.
+ */
+async ignorePendingCorrection(from: string, to: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("ignore_pending_correction", { from, to }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Removes a learned word from the dictionary.
+ */
+async forgetLearnedWord(word: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("forget_learned_word", { word }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 /**
  * Temporarily unregister all bindings while the user is recording a
  * shortcut in the UI. This avoids firing actions while keys are recorded.
@@ -1132,7 +1181,35 @@ selected_channel?: number | null; clamshell_microphone?: string | null; selected
  * Every language the person dictates in (codes, e.g. ["en", "zh"]),
  * picked during onboarding. Empty until then.
  */
-spoken_languages?: string[]; overlay_position?: OverlayPosition; debug_mode?: boolean; log_level?: LogLevel; custom_words?: string[]; model_unload_timeout?: ModelUnloadTimeout; word_correction_threshold?: number; history_limit?: number; recording_retention_period?: RecordingRetentionPeriod; paste_method?: PasteMethod; clipboard_handling?: ClipboardHandling; auto_submit?: boolean; auto_submit_key?: AutoSubmitKey; post_process_enabled?: boolean; post_process_provider_id?: string; post_process_providers?: PostProcessProvider[]; post_process_api_keys?: SecretMap; post_process_models?: Partial<{ [key in string]: string }>; post_process_prompts?: LLMPrompt[]; post_process_selected_prompt_id?: string | null; mute_while_recording?: boolean; append_trailing_space?: boolean; app_language?: string; theme?: Theme; experimental_enabled?: boolean; lazy_stream_close?: boolean; 
+spoken_languages?: string[]; overlay_position?: OverlayPosition; debug_mode?: boolean; log_level?: LogLevel; custom_words?: string[]; 
+/**
+ * Fork: watch a pasted transcript for edits (macOS accessibility) and
+ * learn the corrected words.
+ */
+auto_learn_enabled?: boolean; 
+/**
+ * How long to watch a pasted transcript for edits.
+ */
+auto_learn_observe_secs?: number; 
+/**
+ * Exact replacements learned from corrections, applied before
+ * `apply_custom_words`.
+ */
+word_replacements?: WordReplacement[]; learned_words?: LearnedWord[]; pending_corrections?: PendingCorrection[]; 
+/**
+ * "from→to" pairs the user dismissed; never suggested again.
+ */
+ignored_corrections?: WordReplacement[]; custom_word_usage?: Partial<{ [key in string]: WordUsage }>; model_unload_timeout?: ModelUnloadTimeout; word_correction_threshold?: number; 
+/**
+ * Fork: send finished recordings to an OpenAI-compatible cloud
+ * transcription endpoint (Groq by default), falling back to the local
+ * model on any error.
+ */
+cloud_stt_enabled?: boolean; cloud_stt_model?: string; cloud_stt_base_url?: string; 
+/**
+ * Which `post_process_api_keys` entry holds the cloud API key.
+ */
+cloud_stt_key_provider?: string; history_limit?: number; recording_retention_period?: RecordingRetentionPeriod; paste_method?: PasteMethod; clipboard_handling?: ClipboardHandling; auto_submit?: boolean; auto_submit_key?: AutoSubmitKey; post_process_enabled?: boolean; post_process_provider_id?: string; post_process_providers?: PostProcessProvider[]; post_process_api_keys?: SecretMap; post_process_models?: Partial<{ [key in string]: string }>; post_process_prompts?: LLMPrompt[]; post_process_selected_prompt_id?: string | null; mute_while_recording?: boolean; append_trailing_space?: boolean; app_language?: string; theme?: Theme; experimental_enabled?: boolean; lazy_stream_close?: boolean; 
 /**
  * Experimental, macOS only: move a Bluetooth headset (AirPods) to this
  * Mac while recording, so its microphone does not return silence while
@@ -1307,6 +1384,34 @@ export type LanguageStatus =
  * Auto can't work here; `language` is used instead.
  */
 { kind: "auto_unavailable"; language: string; reason: AutoUnavailableReason }
+/**
+ * How a word got into the learned dictionary.
+ */
+export type LearnSource = 
+/**
+ * The "learn correction" shortcut on selected text.
+ */
+"shortcut" | 
+/**
+ * Seen often enough while watching a pasted transcript get edited.
+ */
+"auto" | 
+/**
+ * The user accepted a pending suggestion in Settings.
+ */
+"manual"
+/**
+ * A word Handy added to `custom_words` from the user's corrections.
+ */
+export type LearnedWord = { word: string; 
+/**
+ * What the transcript said instead, newest last.
+ */
+from?: string[]; source: LearnSource; 
+/**
+ * Seconds since the Unix epoch.
+ */
+added_at?: number }
 export type LogLevel = "trace" | "debug" | "info" | "warn" | "error"
 export type ModelInfo = { id: string; name: string; description: string; filename: string; source: ModelSource; size_mb: number; is_downloaded: boolean; is_downloading: boolean; partial_size: number; accuracy_score: number; speed_score: number; supports_translation: boolean; is_recommended: boolean; supported_languages: string[]; supports_language_selection: boolean; is_custom: boolean; supports_streaming: boolean; supports_language_detection: boolean }
 export type ModelLoadStatus = { is_loaded: boolean; current_model: string | null }
@@ -1378,6 +1483,15 @@ export type OverlayPosition = "top" | "bottom"
 export type OverlayStyle = "none" | "minimal" | "live"
 export type PaginatedHistory = { entries: HistoryEntry[]; has_more: boolean }
 export type PasteMethod = "ctrl_v" | "direct" | "none" | "shift_insert" | "ctrl_shift_v" | "external_script"
+/**
+ * A correction seen once in auto mode, waiting for a second sighting or the
+ * user's decision.
+ */
+export type PendingCorrection = { from: string; to: string; count: number; 
+/**
+ * Seconds since the Unix epoch.
+ */
+last_seen_at?: number }
 export type PermissionAccess = "allowed" | "denied" | "unknown"
 /**
  * Request format a post-processing endpoint speaks. Built-in providers have a
@@ -1555,6 +1669,20 @@ export type TranscriptionOutcome =
 export type TypingTool = "auto" | "wtype" | "kwtype" | "dotool" | "ydotool" | "xdotool"
 export type VadBackend = "silero" | "earshot"
 export type WindowsMicrophonePermissionStatus = { supported: boolean; overall_access: PermissionAccess; device_access: PermissionAccess; app_access: PermissionAccess; desktop_app_access: PermissionAccess }
+/**
+ * Fork: an exact "misheard → correct" replacement learned from the user's
+ * own edits. Applied before fuzzy custom-word correction.
+ */
+export type WordReplacement = { from: string; to: string }
+/**
+ * How often and how recently a custom word came up in a transcript, so the
+ * size-capped vocabulary prompts keep the words that matter now.
+ */
+export type WordUsage = { uses: number; 
+/**
+ * Seconds since the Unix epoch.
+ */
+last_used_at: number }
 
 /** tauri-specta globals **/
 

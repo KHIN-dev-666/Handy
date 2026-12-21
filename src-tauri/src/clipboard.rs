@@ -878,6 +878,109 @@ fn should_send_auto_submit(auto_submit: bool, paste_method: PasteMethod) -> bool
     auto_submit && paste_method != PasteMethod::None
 }
 
+/// Copies the focused app's selection with a simulated Cmd/Ctrl+C and gives
+/// the clipboard back afterwards. `None` when nothing was copied.
+pub fn copy_selection(app_handle: &AppHandle) -> Option<String> {
+    let _paste = PASTE_LOCK.lock().unwrap_or_else(PoisonError::into_inner);
+    #[cfg(target_os = "macos")]
+    return copy_selection_macos(app_handle);
+    #[cfg(not(target_os = "macos"))]
+    copy_selection_portable(app_handle)
+}
+
+#[cfg(target_os = "macos")]
+fn copy_selection_macos(app_handle: &AppHandle) -> Option<String> {
+    use objc2::runtime::ProtocolObject;
+    use objc2_app_kit::{
+        NSPasteboard, NSPasteboardItem, NSPasteboardTypeString, NSPasteboardWriting,
+    };
+    use objc2_foundation::NSArray;
+
+    let pasteboard = NSPasteboard::generalPasteboard();
+    let before = pasteboard.changeCount();
+    let mut saved = Vec::new();
+    if let Some(items) = pasteboard.pasteboardItems() {
+        for item in items.iter() {
+            let copy = NSPasteboardItem::new();
+            for kind in item.types().iter() {
+                let data = item.dataForType(&kind)?;
+                if !copy.setData_forType(&data, &kind) {
+                    return None;
+                }
+            }
+            saved.push(ProtocolObject::<dyn NSPasteboardWriting>::from_retained(
+                copy,
+            ));
+        }
+    }
+    if pasteboard.changeCount() != before {
+        return None;
+    }
+
+    with_enigo(app_handle, input::send_copy).ok()?;
+    for _ in 0..6 {
+        std::thread::sleep(Duration::from_millis(50));
+        let changed = pasteboard.changeCount();
+        if changed == before {
+            continue;
+        }
+        // SAFETY: the framework provides this constant string.
+        let copied = pasteboard
+            .stringForType(unsafe { NSPasteboardTypeString })
+            .map(|text| text.to_string());
+        if pasteboard.changeCount() != changed {
+            return None;
+        }
+        pasteboard.clearContents();
+        if !saved.is_empty() && !pasteboard.writeObjects(&NSArray::from_retained_slice(&saved)) {
+            log::warn!("Could not restore clipboard after copying the selection");
+        }
+        return copied.filter(|text| !text.trim().is_empty());
+    }
+    None
+}
+
+#[cfg(not(target_os = "macos"))]
+fn copy_selection_portable(app_handle: &AppHandle) -> Option<String> {
+    let clipboard = app_handle.clipboard();
+    let saved_text = clipboard.read_text().ok().filter(|t| !t.is_empty());
+    let saved_image = if saved_text.is_none() {
+        clipboard.read_image().ok().map(|image| image.to_owned())
+    } else {
+        None
+    };
+    // Empty it first, so an app that ignores Cmd+C can't hand back the old
+    // clipboard as if it were the selection.
+    let _ = clipboard.clear();
+
+    let copied = match with_enigo(app_handle, input::send_copy) {
+        Ok(()) => {
+            let mut copied = None;
+            for _ in 0..6 {
+                std::thread::sleep(Duration::from_millis(50));
+                copied = clipboard.read_text().ok().filter(|t| !t.is_empty());
+                if copied.is_some() {
+                    break;
+                }
+            }
+            copied
+        }
+        Err(e) => {
+            log::warn!("Could not copy the selection: {e}");
+            None
+        }
+    };
+
+    if let Some(text) = saved_text {
+        let _ = write_text_to_clipboard(app_handle, &text);
+    } else if let Some(image) = saved_image {
+        let _ = clipboard.write_image(&image);
+    } else {
+        let _ = clipboard.clear();
+    }
+    copied
+}
+
 /// What [`paste`] did with the text.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PasteOutcome {
@@ -908,20 +1011,48 @@ pub fn paste(text: String, app_handle: AppHandle) -> Result<PasteOutcome, String
     // paste still runs as usual; only what Handy reports changes.
     let blocked =
         sends_keys(settings.paste_method) && crate::utils::foreground_window_is_elevated();
-    let result = paste_as_configured(text, app_handle, settings);
-    if !blocked {
-        return result.map(|()| PasteOutcome::Pasted);
+    if blocked {
+        let result = paste_as_configured(&text, &app_handle, &settings);
+        if let Err(e) = result {
+            log::warn!("Paste into an elevated window failed: {e}");
+        }
+        return Ok(PasteOutcome::Blocked);
     }
-    if let Err(e) = result {
-        log::warn!("Paste into an elevated window failed: {e}");
+    let did_paste = settings.paste_method != PasteMethod::None;
+    let generation = did_paste.then(crate::auto_learn::begin_paste);
+    #[cfg(target_os = "macos")]
+    let target = if settings.auto_learn_enabled
+        && !settings.auto_submit
+        && sends_keys(settings.paste_method)
+    {
+        crate::auto_learn::capture_target()
+    } else {
+        None
+    };
+    paste_as_configured(&text, &app_handle, &settings)?;
+    if let Some(generation) = generation {
+        crate::auto_learn::on_pasted(&app_handle, &text);
+        #[cfg(target_os = "macos")]
+        if let Some(target) = target {
+            crate::auto_learn::watch_paste(
+                &app_handle,
+                target,
+                &text,
+                settings.append_trailing_space,
+                generation,
+                settings.auto_learn_observe_secs,
+            );
+        }
+        #[cfg(not(target_os = "macos"))]
+        let _ = generation;
     }
-    Ok(PasteOutcome::Blocked)
+    Ok(PasteOutcome::Pasted)
 }
 
 fn paste_as_configured(
-    text: String,
-    app_handle: AppHandle,
-    settings: AppSettings,
+    text: &str,
+    app_handle: &AppHandle,
+    settings: &AppSettings,
 ) -> Result<(), String> {
     let paste_method = settings.paste_method;
     let paste_delay_ms = settings.paste_delay_ms;
@@ -931,7 +1062,7 @@ fn paste_as_configured(
     let text = if settings.append_trailing_space {
         format!("{} ", text)
     } else {
-        text
+        text.to_owned()
     };
 
     info!(
@@ -947,7 +1078,7 @@ fn paste_as_configured(
         PasteMethod::Direct => {
             paste_direct(
                 &text,
-                &app_handle,
+                app_handle,
                 #[cfg(target_os = "linux")]
                 settings.typing_tool,
             )?;
@@ -967,7 +1098,7 @@ fn paste_as_configured(
                     settings.auto_submit_key,
                     settings.clipboard_handling,
                 );
-                let reliable_result = with_enigo(&app_handle, move |enigo| {
+                let reliable_result = with_enigo(app_handle, move |enigo| {
                     crate::paste_tx::try_reliable_paste(
                         &text,
                         &app,
@@ -987,7 +1118,7 @@ fn paste_as_configured(
             }
             paste_via_clipboard(
                 &text,
-                &app_handle,
+                app_handle,
                 &paste_method,
                 paste_delay_ms,
                 paste_delay_after_ms,
@@ -1006,7 +1137,7 @@ fn paste_as_configured(
     if should_send_auto_submit(settings.auto_submit, paste_method) {
         std::thread::sleep(Duration::from_millis(50));
         let auto_submit_key = settings.auto_submit_key;
-        if let Err(error) = with_enigo(&app_handle, move |enigo| {
+        if let Err(error) = with_enigo(app_handle, move |enigo| {
             send_return_key(enigo, auto_submit_key)
         }) {
             log::warn!("Paste succeeded, but auto-submit failed: {error}");
@@ -1015,7 +1146,7 @@ fn paste_as_configured(
 
     // After pasting, optionally copy to clipboard based on settings
     if settings.clipboard_handling == ClipboardHandling::CopyToClipboard {
-        write_text_to_clipboard(&app_handle, &text)?;
+        write_text_to_clipboard(app_handle, &text)?;
     }
 
     Ok(())

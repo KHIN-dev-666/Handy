@@ -915,7 +915,17 @@ pub fn change_whats_new_last_seen_version_setting(
 #[specta::specta]
 pub fn update_custom_words(app: AppHandle, words: Vec<String>) -> Result<(), String> {
     let mut settings = settings::get_settings(&app);
+    // A learned word the user removed by hand is forgotten everywhere.
+    let removed: Vec<String> = settings
+        .learned_words
+        .iter()
+        .map(|w| w.word.clone())
+        .filter(|w| !words.contains(w))
+        .collect();
     settings.custom_words = words;
+    for word in removed {
+        crate::auto_learn::dictionary::forget(&mut settings, &word);
+    }
     settings::write_settings(&app, settings);
     Ok(())
 }

@@ -349,6 +349,10 @@
           "transcribe_with_post_process": {
             "name": "Phím tắt xử lý sau",
             "description": "Tùy chọn: Phím tắt chuyên dụng luôn áp dụng xử lý sau bằng AI cho bản chuyển đổi của bạn."
+          },
+          "learn_correction": {
+            "name": "Phím tắt học sửa lỗi",
+            "description": "Chọn văn bản đã sửa rồi nhấn để thêm các từ đã sửa vào từ điển."
           }
         },
         "errors": {
@@ -901,6 +905,35 @@
           "details": "Handy sử dụng ggml để xử lý chuyển đổi giọng nói thành văn bản nhanh, cục bộ. Cảm ơn công việc tuyệt vời của Georgi Gerganov và các cộng tác viên."
         }
       }
+    },
+    "autoLearn": {
+      "title": "Từ đã học",
+      "error": "Không thể cập nhật các từ đã học",
+      "enabled": {
+        "title": "Học từ các chỉnh sửa của tôi",
+        "description": "Sau khi dán, theo dõi ô văn bản một lúc và học các từ bạn sửa. Chỉ macOS, cần quyền Trợ năng. Không bao giờ đọc ô mật khẩu."
+      },
+      "observeSecs": {
+        "title": "Thời gian theo dõi",
+        "description": "Thời gian theo dõi bản chép lời đã dán để tìm chỉnh sửa.",
+        "unit": "giây"
+      },
+      "pending": {
+        "title": "Gợi ý",
+        "description": "Các chỉnh sửa thấy một lần. Nếu cùng chỉnh sửa xuất hiện lần thứ hai, nó sẽ được thêm tự động.",
+        "empty": "Chưa có gợi ý",
+        "add": "Thêm",
+        "ignore": "Bỏ qua",
+        "seen": "Đã thấy: {{count}}",
+        "pair": "{{from}} → {{to}}"
+      },
+      "learned": {
+        "title": "Đã học",
+        "description": "Các từ học được từ chỉnh sửa của bạn. Chúng cũng có trong Từ tùy chỉnh.",
+        "empty": "Chưa học được gì",
+        "remove": "Xóa {{word}}",
+        "from": "Trước đây: {{from}}"
+      }
     }
   },
   "footer": {
@@ -985,7 +1018,15 @@
   "overlay": {
     "transcribing": "Đang chuyển đổi...",
     "processing": "Đang xử lý...",
-    "loadingModel": "Đang tải mô hình..."
+    "loadingModel": "Đang tải mô hình...",
+    "learn": {
+      "learned": "Đã học: {{words}}",
+      "alreadyKnown": "Đã có: {{words}}",
+      "nothingFound": "Không có chỉnh sửa nào để học",
+      "noSelection": "Hãy chọn văn bản đã sửa trước",
+      "noTranscript": "Không có bản chép lời gần đây",
+      "separator": ", "
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} có thể đang chặn 1 phím tắt",

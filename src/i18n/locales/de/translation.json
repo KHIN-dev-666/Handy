@@ -349,6 +349,10 @@
           "transcribe_with_post_process": {
             "name": "Nachbearbeitungs-Tastenkürzel",
             "description": "Optional: Ein dediziertes Tastenkürzel, das immer die KI-Nachbearbeitung auf deine Transkription anwendet."
+          },
+          "learn_correction": {
+            "name": "Korrektur-lernen-Tastenkürzel",
+            "description": "Markiere korrigierten Text und drücke dies, um die korrigierten Wörter dem Wörterbuch hinzuzufügen."
           }
         },
         "errors": {
@@ -901,6 +905,35 @@
           "details": "Handy verwendet ggml für schnelle, lokale Sprach-zu-Text-Verarbeitung. Dank an Georgi Gerganov und die Mitwirkenden für ihre großartige Arbeit."
         }
       }
+    },
+    "autoLearn": {
+      "title": "Gelernte Wörter",
+      "error": "Gelernte Wörter konnten nicht aktualisiert werden",
+      "enabled": {
+        "title": "Aus meinen Änderungen lernen",
+        "description": "Nach dem Einfügen wird das Textfeld eine Weile beobachtet und deine Korrekturen werden gelernt. Nur macOS, benötigt Bedienungshilfen. Passwortfelder werden nie gelesen."
+      },
+      "observeSecs": {
+        "title": "Beobachtungszeit",
+        "description": "Wie lange ein eingefügtes Transkript auf Korrekturen beobachtet wird.",
+        "unit": "Sekunden"
+      },
+      "pending": {
+        "title": "Vorschläge",
+        "description": "Einmal gesehene Korrekturen. Wird dieselbe Korrektur ein zweites Mal gesehen, wird sie automatisch hinzugefügt.",
+        "empty": "Noch keine Vorschläge",
+        "add": "Hinzufügen",
+        "ignore": "Ignorieren",
+        "seen": "Gesehen: {{count}}",
+        "pair": "{{from}} → {{to}}"
+      },
+      "learned": {
+        "title": "Gelernt",
+        "description": "Aus deinen Korrekturen gelernte Wörter. Sie stehen auch unter Eigene Wörter.",
+        "empty": "Noch nichts gelernt",
+        "remove": "{{word}} entfernen",
+        "from": "Vorher: {{from}}"
+      }
     }
   },
   "footer": {
@@ -985,7 +1018,15 @@
   "overlay": {
     "transcribing": "Transkribiere...",
     "processing": "Verarbeite...",
-    "loadingModel": "Modell wird geladen..."
+    "loadingModel": "Modell wird geladen...",
+    "learn": {
+      "learned": "Gelernt: {{words}}",
+      "alreadyKnown": "Schon bekannt: {{words}}",
+      "nothingFound": "Keine Korrekturen zum Lernen",
+      "noSelection": "Zuerst korrigierten Text markieren",
+      "noTranscript": "Kein aktuelles Transkript",
+      "separator": ", "
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} blockiert möglicherweise 1 Tastenkürzel",

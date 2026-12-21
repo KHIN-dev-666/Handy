@@ -22,7 +22,27 @@ type OverlayState =
   | "transcribing"
   | "processing"
   | "notice"
-  | "live_notice";
+  | "live_notice"
+  | "message";
+
+/** A short informational message (e.g. words learned), sent by Rust. */
+interface OverlayMessage {
+  kind:
+    | "learned"
+    | "already_known"
+    | "nothing_found"
+    | "no_selection"
+    | "no_transcript";
+  words: string[];
+}
+
+const MESSAGE_KEYS: Record<OverlayMessage["kind"], string> = {
+  learned: "overlay.learn.learned",
+  already_known: "overlay.learn.alreadyKnown",
+  nothing_found: "overlay.learn.nothingFound",
+  no_selection: "overlay.learn.noSelection",
+  no_transcript: "overlay.learn.noTranscript",
+};
 
 const isNoticeState = (state: OverlayState) =>
   state === "notice" || state === "live_notice";
@@ -42,6 +62,9 @@ const OVERLAY_FADE_MS = 300;
 
 // 13px padding on each side, the 16px badge and its 7px gap.
 const NOTICE_PILL_CHROME = 49;
+
+// The compact overlay window is 266px wide (see overlay.rs).
+const MAX_PILL_WIDTH = 262;
 
 const RecordingOverlay: React.FC = () => {
   const { t } = useTranslation();
@@ -80,6 +103,7 @@ const RecordingOverlay: React.FC = () => {
   // while overflowing, so the resting first line stays crisp flush under the pill.
   const [overflowing, setOverflowing] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
+  const [message, setMessage] = useState<OverlayMessage | null>(null);
   const [noticeWidth, setNoticeWidth] = useState<number>();
   const noticeProbeRef = useRef<HTMLSpanElement>(null);
   const fadeTimerRef = useRef<ReturnType<typeof setTimeout>>();
@@ -99,10 +123,19 @@ const RecordingOverlay: React.FC = () => {
         setNotice(event.payload);
       });
 
+      const unlistenMessage = await listen<OverlayMessage>(
+        "overlay-message",
+        (event) => {
+          clearTimeout(fadeTimerRef.current);
+          setMessage(event.payload);
+        },
+      );
+
       const unlistenShow = await listen("show-overlay", async (event) => {
         const overlayState = event.payload as OverlayState;
         clearTimeout(fadeTimerRef.current);
         if (!isNoticeState(overlayState)) setNotice(null);
+        if (overlayState !== "message") setMessage(null);
         // Reset synchronously before settings I/O. A fast microphone can emit
         // recording-ready while the awaits below are in flight; resetting after
         // them would overwrite that event and leave the overlay stuck arming.
@@ -145,6 +178,7 @@ const RecordingOverlay: React.FC = () => {
         clearTimeout(fadeTimerRef.current);
         fadeTimerRef.current = setTimeout(() => {
           setNotice(null);
+          setMessage(null);
           setStreamText({ committed: "", tentative: "" });
         }, OVERLAY_FADE_MS);
       });
@@ -205,6 +239,7 @@ const RecordingOverlay: React.FC = () => {
 
       return () => {
         unlistenNotice();
+        unlistenMessage();
         unlistenShow();
         unlistenHide();
         unlistenReady();
@@ -250,20 +285,29 @@ const RecordingOverlay: React.FC = () => {
   }, [session]);
 
   const shownNotice = notice && isNoticeState(state) ? notice : null;
+  const shownMessage = message && state === "message" ? message : null;
   const noticeTitle = shownNotice
     ? t(noticeDisplay(shownNotice.code).title)
-    : "";
+    : shownMessage
+      ? t(MESSAGE_KEYS[shownMessage.kind], {
+          words: shownMessage.words.join(t("overlay.learn.separator")),
+        })
+      : "";
 
   // CSS can't animate to an intrinsic width, so a notice pill gets a measured one.
   useLayoutEffect(() => {
     const probe = noticeProbeRef.current;
     if (!probe) return;
+    // Capped to the overlay window; a long word list ends in an ellipsis.
     setNoticeWidth(
-      Math.ceil(probe.getBoundingClientRect().width) + NOTICE_PILL_CHROME,
+      Math.min(
+        Math.ceil(probe.getBoundingClientRect().width) + NOTICE_PILL_CHROME,
+        MAX_PILL_WIDTH,
+      ),
     );
   }, [noticeTitle, isVisible]);
 
-  if (!isVisible && !shownNotice) return null;
+  if (!isVisible && !shownNotice && !shownMessage) return null;
 
   // Re-pin when the user is within ~a line of the bottom; unpin otherwise.
   const handleStreamScroll = () => {
@@ -343,12 +387,31 @@ const RecordingOverlay: React.FC = () => {
       <span className="nlabel">{noticeTitle}</span>
     </div>
   );
-  const noticeProbe = shownNotice && (
+  const messageRow = (
+    <div className="sbase snotice">
+      <svg className="nglyph" viewBox="0 0 16 16" aria-hidden="true">
+        <path
+          d="M3.5 8.5 L6.5 11.5 L12.5 4.5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+      <span className="nlabel">{noticeTitle}</span>
+    </div>
+  );
+  const noticeProbe = (shownNotice || shownMessage) && (
     <span ref={noticeProbeRef} className="nlabel nprobe" aria-hidden="true">
       {noticeTitle}
     </span>
   );
-  const noticeClass = shownNotice ? `cnotice level-${shownNotice.level}` : "";
+  const noticeClass = shownNotice
+    ? `cnotice level-${shownNotice.level}`
+    : shownMessage
+      ? "cnotice level-info"
+      : "";
   const dismissNotice = shownNotice
     ? () => commands.dismissOverlayNotice()
     : undefined;
@@ -444,14 +507,16 @@ const RecordingOverlay: React.FC = () => {
       {noticeProbe}
       <div
         className={`scard compact ${working && isVisible ? "cworking" : ""} ${noticeClass}`}
-        style={shownNotice ? { width: noticeWidth } : undefined}
+        style={shownNotice || shownMessage ? { width: noticeWidth } : undefined}
         onClick={dismissNotice}
       >
         {shownNotice
           ? noticeRow
-          : working
-            ? workingRow(workLabel, true)
-            : listeningRow(false, true)}
+          : shownMessage
+            ? messageRow
+            : working
+              ? workingRow(workLabel, true)
+              : listeningRow(false, true)}
       </div>
     </div>
   );

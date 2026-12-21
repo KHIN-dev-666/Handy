@@ -349,6 +349,10 @@
           "transcribe_with_post_process": {
             "name": "Sneltoets voor naverwerking",
             "description": "Optioneel: Een specifieke sneltoets die altijd AI-naverwerking toepast op je transcriptie."
+          },
+          "learn_correction": {
+            "name": "Sneltoets correctie leren",
+            "description": "Selecteer gecorrigeerde tekst en druk hierop om de verbeterde woorden aan het woordenboek toe te voegen."
           }
         },
         "errors": {
@@ -901,6 +905,35 @@
           "details": "Handy's lokale spraak-naar-tekst is gebouwd op transcribe.cpp en ggml. Met dank aan het geweldige werk van Georgi Gerganov en alle bijdragers."
         }
       }
+    },
+    "autoLearn": {
+      "title": "Geleerde woorden",
+      "error": "Geleerde woorden konden niet worden bijgewerkt",
+      "enabled": {
+        "title": "Leren van mijn bewerkingen",
+        "description": "Na het plakken wordt het tekstveld een tijdje gevolgd en worden je correcties geleerd. Alleen macOS, vereist Toegankelijkheid. Wachtwoordvelden worden nooit gelezen."
+      },
+      "observeSecs": {
+        "title": "Observatietijd",
+        "description": "Hoe lang een geplakt transcript op correcties wordt gevolgd.",
+        "unit": "seconden"
+      },
+      "pending": {
+        "title": "Suggesties",
+        "description": "Eén keer geziene correcties. Wordt dezelfde correctie een tweede keer gezien, dan wordt ze automatisch toegevoegd.",
+        "empty": "Nog geen suggesties",
+        "add": "Toevoegen",
+        "ignore": "Negeren",
+        "seen": "Gezien: {{count}}",
+        "pair": "{{from}} → {{to}}"
+      },
+      "learned": {
+        "title": "Geleerd",
+        "description": "Woorden geleerd uit je correcties. Ze staan ook bij Eigen woorden.",
+        "empty": "Nog niets geleerd",
+        "remove": "{{word}} verwijderen",
+        "from": "Was: {{from}}"
+      }
     }
   },
   "footer": {
@@ -985,7 +1018,15 @@
   "overlay": {
     "transcribing": "Transcriberen...",
     "processing": "Verwerken...",
-    "loadingModel": "Model laden..."
+    "loadingModel": "Model laden...",
+    "learn": {
+      "learned": "Geleerd: {{words}}",
+      "alreadyKnown": "Al bekend: {{words}}",
+      "nothingFound": "Geen correcties om te leren",
+      "noSelection": "Selecteer eerst de gecorrigeerde tekst",
+      "noTranscript": "Geen recent transcript",
+      "separator": ", "
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} blokkeert mogelijk 1 sneltoets",

@@ -349,6 +349,10 @@
           "transcribe_with_post_process": {
             "name": "Skrót postprocessingu",
             "description": "Opcjonalnie: Dedykowany skrót klawiszowy, który zawsze stosuje postprocessing AI do transkrypcji."
+          },
+          "learn_correction": {
+            "name": "Skrót uczenia się poprawek",
+            "description": "Zaznacz poprawiony tekst i naciśnij, aby dodać poprawione słowa do słownika."
           }
         },
         "errors": {
@@ -901,6 +905,35 @@
           "details": "Handy używa ggml do szybkiego, lokalnego przetwarzania mowy na tekst. Dzięki niesamowitej pracy Georgi Gerganova i współtwórców."
         }
       }
+    },
+    "autoLearn": {
+      "title": "Nauczone słowa",
+      "error": "Nie udało się zaktualizować nauczonych słów",
+      "enabled": {
+        "title": "Ucz się z moich poprawek",
+        "description": "Po wklejeniu pole tekstowe jest przez chwilę obserwowane, a poprawione słowa są zapamiętywane. Tylko macOS, wymaga Dostępności. Pola haseł nigdy nie są odczytywane."
+      },
+      "observeSecs": {
+        "title": "Czas obserwacji",
+        "description": "Jak długo obserwować wklejoną transkrypcję pod kątem poprawek.",
+        "unit": "s"
+      },
+      "pending": {
+        "title": "Sugestie",
+        "description": "Poprawki widziane raz. Jeśli ta sama poprawka pojawi się drugi raz, zostanie dodana automatycznie.",
+        "empty": "Brak sugestii",
+        "add": "Dodaj",
+        "ignore": "Ignoruj",
+        "seen": "Widziano: {{count}}",
+        "pair": "{{from}} → {{to}}"
+      },
+      "learned": {
+        "title": "Nauczone",
+        "description": "Słowa nauczone z Twoich poprawek. Są też w Słowach własnych.",
+        "empty": "Jeszcze nic się nie nauczono",
+        "remove": "Usuń {{word}}",
+        "from": "Było: {{from}}"
+      }
     }
   },
   "footer": {
@@ -985,7 +1018,15 @@
   "overlay": {
     "transcribing": "Transkrypcja...",
     "processing": "Przetwarzanie...",
-    "loadingModel": "Wczytywanie modelu..."
+    "loadingModel": "Wczytywanie modelu...",
+    "learn": {
+      "learned": "Nauczono: {{words}}",
+      "alreadyKnown": "Już znane: {{words}}",
+      "nothingFound": "Brak poprawek do nauczenia",
+      "noSelection": "Najpierw zaznacz poprawiony tekst",
+      "noTranscript": "Brak ostatniej transkrypcji",
+      "separator": ", "
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} może blokować 1 skrót",

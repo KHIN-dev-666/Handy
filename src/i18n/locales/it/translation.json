@@ -349,6 +349,10 @@
           "transcribe_with_post_process": {
             "name": "Tasto di post-elaborazione",
             "description": "Facoltativo: Un tasto di scelta rapida dedicato che applica sempre la post-elaborazione IA alla trascrizione."
+          },
+          "learn_correction": {
+            "name": "Scorciatoia per imparare correzioni",
+            "description": "Seleziona il testo corretto e premi per aggiungere le parole corrette al dizionario."
           }
         },
         "errors": {
@@ -901,6 +905,35 @@
           "details": "Handy usa ggml per il riconoscimento vocale veloce in locale. Grazie a Georgi Gerganov e collaboratori per il fantastico lavoro."
         }
       }
+    },
+    "autoLearn": {
+      "title": "Parole imparate",
+      "error": "Impossibile aggiornare le parole imparate",
+      "enabled": {
+        "title": "Impara dalle mie modifiche",
+        "description": "Dopo l'incolla, osserva il campo di testo per un po' e impara le parole che correggi. Solo macOS, richiede Accessibilità. I campi password non vengono mai letti."
+      },
+      "observeSecs": {
+        "title": "Tempo di osservazione",
+        "description": "Per quanto tempo osservare una trascrizione incollata in cerca di correzioni.",
+        "unit": "secondi"
+      },
+      "pending": {
+        "title": "Suggerimenti",
+        "description": "Correzioni viste una volta. Se la stessa correzione viene vista una seconda volta, viene aggiunta automaticamente.",
+        "empty": "Ancora nessun suggerimento",
+        "add": "Aggiungi",
+        "ignore": "Ignora",
+        "seen": "Vista: {{count}}",
+        "pair": "{{from}} → {{to}}"
+      },
+      "learned": {
+        "title": "Imparate",
+        "description": "Parole imparate dalle tue correzioni. Sono anche in Parole personalizzate.",
+        "empty": "Ancora niente di imparato",
+        "remove": "Rimuovi {{word}}",
+        "from": "Prima: {{from}}"
+      }
     }
   },
   "footer": {
@@ -985,7 +1018,15 @@
   "overlay": {
     "transcribing": "Trascrizione...",
     "processing": "Elaborazione...",
-    "loadingModel": "Caricamento del modello..."
+    "loadingModel": "Caricamento del modello...",
+    "learn": {
+      "learned": "Imparato: {{words}}",
+      "alreadyKnown": "Già note: {{words}}",
+      "nothingFound": "Nessuna correzione da imparare",
+      "noSelection": "Prima seleziona il testo corretto",
+      "noTranscript": "Nessuna trascrizione recente",
+      "separator": ", "
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} potrebbe bloccare 1 scorciatoia",

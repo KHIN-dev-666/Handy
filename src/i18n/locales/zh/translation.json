@@ -349,6 +349,10 @@
           "transcribe_with_post_process": {
             "name": "后处理快捷键",
             "description": "可选：一个专用快捷键，始终对您的转录应用 AI 后处理。"
+          },
+          "learn_correction": {
+            "name": "学习修正快捷键",
+            "description": "选中改好的文字后按下，把修正过的词加入词典。"
           }
         },
         "errors": {
@@ -901,6 +905,35 @@
           "details": "Handy 使用 ggml 进行快速的本地语音转文字处理。感谢 Georgi Gerganov 和贡献者们的出色工作。"
         }
       }
+    },
+    "autoLearn": {
+      "title": "自动学到的词",
+      "error": "无法更新学到的词",
+      "enabled": {
+        "title": "从我的修改自动学词",
+        "description": "粘贴后观察输入框一段时间，记下你修正的词。仅限 macOS，需要辅助功能权限；密码栏位一律不读取。"
+      },
+      "observeSecs": {
+        "title": "观察秒数",
+        "description": "粘贴转录文字后，观察修改的时间长度。",
+        "unit": "秒"
+      },
+      "pending": {
+        "title": "待确认",
+        "description": "只出现过一次的修正。同一个修正出现第二次就会自动加入。",
+        "empty": "暂无待确认的词",
+        "add": "加入",
+        "ignore": "忽略",
+        "seen": "出现次数：{{count}}",
+        "pair": "{{from}} → {{to}}"
+      },
+      "learned": {
+        "title": "已学会",
+        "description": "从你的修正学到的词，也会出现在自定义词汇中。",
+        "empty": "还没有学到任何词",
+        "remove": "删除 {{word}}",
+        "from": "原本是：{{from}}"
+      }
     }
   },
   "footer": {
@@ -985,7 +1018,15 @@
   "overlay": {
     "transcribing": "正在转录...",
     "processing": "处理中...",
-    "loadingModel": "正在加载模型..."
+    "loadingModel": "正在加载模型...",
+    "learn": {
+      "learned": "已学会：{{words}}",
+      "alreadyKnown": "词典里已有：{{words}}",
+      "nothingFound": "没有找到可学的修正",
+      "noSelection": "请先选中改好的文字",
+      "noTranscript": "找不到最近的转录",
+      "separator": "、"
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} 可能正在阻止 1 个快捷键",
