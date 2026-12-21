@@ -349,6 +349,10 @@
           "transcribe_with_post_process": {
             "name": "Utófeldolgozás billentyűparancsa",
             "description": "Opcionális: külön billentyűparancs, amely az átiratra mindig AI-alapú utófeldolgozást alkalmaz."
+          },
+          "learn_correction": {
+            "name": "Javítás tanulása billentyűparancs",
+            "description": "Jelöld ki a kijavított szöveget, és nyomd meg ezt, hogy a javított szavak bekerüljenek a szótáradba."
           }
         },
         "errors": {
@@ -901,6 +905,35 @@
           "details": "A Handy helyi beszédfelismerése a transcribe.cpp-re és a ggml-re épül. Köszönet Georgi Gerganov és a közreműködők csodálatos munkájáért."
         }
       }
+    },
+    "autoLearn": {
+      "title": "Tanult szavak",
+      "error": "Nem sikerült frissíteni a tanult szavakat",
+      "enabled": {
+        "title": "Tanulás a javításaimból",
+        "description": "Beillesztés után egy ideig figyeli a szövegmezőt, és megtanulja a kijavított szavakat. Csak macOS, Kisegítő hozzáférés szükséges. Jelszómezőket soha nem olvas."
+      },
+      "observeSecs": {
+        "title": "Figyelési idő",
+        "description": "Mennyi ideig figyelje a beillesztett átiratot javítások után.",
+        "unit": "másodperc"
+      },
+      "pending": {
+        "title": "Javaslatok",
+        "description": "Egyszer látott javítások. Ha ugyanaz a javítás másodszor is előfordul, automatikusan hozzáadódik.",
+        "empty": "Még nincsenek javaslatok",
+        "add": "Hozzáadás",
+        "ignore": "Mellőzés",
+        "seen": "Látva: {{count}}",
+        "pair": "{{from}} → {{to}}"
+      },
+      "learned": {
+        "title": "Tanult",
+        "description": "A javításaidból tanult szavak. Az Egyéni szavak között is megtalálhatók.",
+        "empty": "Még nincs tanult szó",
+        "remove": "{{word}} eltávolítása",
+        "from": "Korábban: {{from}}"
+      }
     }
   },
   "footer": {
@@ -985,7 +1018,15 @@
   "overlay": {
     "transcribing": "Átírás...",
     "processing": "Feldolgozás...",
-    "loadingModel": "Modell betöltése..."
+    "loadingModel": "Modell betöltése...",
+    "learn": {
+      "learned": "Megtanulva: {{words}}",
+      "alreadyKnown": "Már ismert: {{words}}",
+      "nothingFound": "Nincs tanulható javítás",
+      "noSelection": "Előbb jelöld ki a javított szöveget",
+      "noTranscript": "Nincs friss átirat",
+      "separator": ", "
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} 1 billentyűparancsot blokkolhat",
