@@ -3,6 +3,7 @@
     "settings": "การตั้งค่า...",
     "checkUpdates": "ตรวจสอบการอัปเดต...",
     "copyLastTranscript": "คัดลอกข้อความที่ถอดได้ล่าสุด",
+    "muteWhileRecording": "ปิดเสียงขณะบันทึก",
     "unloadModel": "เอาโมเดลออกจากหน่วยความจำ",
     "model": "โมเดล",
     "quit": "ออก",

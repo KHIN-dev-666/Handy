@@ -3,6 +3,7 @@
     "settings": "Beállítások...",
     "checkUpdates": "Frissítések keresése...",
     "copyLastTranscript": "Utolsó átirat másolása",
+    "muteWhileRecording": "Némítás felvétel közben",
     "unloadModel": "Modell eltávolítása a memóriából",
     "model": "Modell",
     "quit": "Kilépés",
